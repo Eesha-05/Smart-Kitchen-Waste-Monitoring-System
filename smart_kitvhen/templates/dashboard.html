@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Kitchen AI Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+<h1>🍽 Smart Kitchen AI Dashboard</h1>
+
+<!-- KPI CARDS -->
+<div class="cards">
+    <div class="card">
+        <h3>Predicted Waste</h3>
+        <p>{{ predicted_waste }} kg</p>
+    </div>
+    <div class="card">
+        <h3>Recommended Order</h3>
+        <p>{{ recommended_qty }}</p>
+    </div>
+    <div class="card">
+        <h3>Waste Reduction</h3>
+        <p>{{ reduction_percent }} %</p>
+    </div>
+</div>
+
+<!-- CHART SECTION -->
+<div class="charts">
+
+    <!-- SMALLER PIE CHART -->
+    <div class="chart-box small-chart">
+        <h3>Waste Distribution</h3>
+        <div style="width:250px; height:250px; margin:auto;">
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-box">
+        <h3>Event Impact</h3>
+        <canvas id="eventChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h3>Temperature Impact</h3>
+        <canvas id="tempChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h3>Weekend Impact</h3>
+        <canvas id="weekendChart"></canvas>
+    </div>
+
+</div>
+
+</div>
+
+<!-- ================= JAVASCRIPT SECTION ================= -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const wasteDistribution = JSON.parse('{{ waste_distribution | safe }}');
+    const eventImpact = JSON.parse('{{ event_impact | safe }}');
+    const weekendImpact = JSON.parse('{{ weekend_impact | safe }}');
+    const tempLabels = JSON.parse('{{ temp_labels | safe }}');
+    const tempValues = JSON.parse('{{ temp_values | safe }}');
+
+    // PIE CHART
+    new Chart(document.getElementById("pieChart"), {
+        type: "pie",
+        data: {
+            labels: ["Waste","Usable Sales"],
+            datasets: [{
+                data: wasteDistribution
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // EVENT BAR CHART
+    new Chart(document.getElementById("eventChart"), {
+        type: "bar",
+        data: {
+            labels: ["No Event","Event"],
+            datasets: [{
+                label: "Average Waste",
+                data: eventImpact
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // TEMPERATURE LINE CHART
+    new Chart(document.getElementById("tempChart"), {
+        type: "line",
+        data: {
+            labels: tempLabels,
+            datasets: [{
+                label: "Waste vs Temperature",
+                data: tempValues
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // WEEKEND BAR CHART
+    new Chart(document.getElementById("weekendChart"), {
+        type: "bar",
+        data: {
+            labels: ["Weekday","Weekend"],
+            datasets: [{
+                label: "Average Waste",
+                data: weekendImpact
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+});
+
+</script>
+<!-- ================= END JAVASCRIPT ================= -->
+
+</body>
+</html>

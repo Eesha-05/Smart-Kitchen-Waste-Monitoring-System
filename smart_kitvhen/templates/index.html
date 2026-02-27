@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Kitchen Waste Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Smart Kitchen Waste Monitor (AI Powered)</h1>
+
+    <form method="POST">
+
+        <label>Quantity Sold</label>
+        <input type="number" name="quantity_sold" required value="{{ sales or '' }}">
+
+        <label>Temperature (°C)</label>
+        <input type="number" name="temperature" required value="{{ temp or '' }}">
+
+        <label>Rainfall (mm)</label>
+        <input type="number" name="rainfall" required value="{{ rain or '' }}">
+
+        <label>Local Event</label>
+        <select name="event_flag">
+            <option value="0" {% if event == 0 %}selected{% endif %}>No</option>
+            <option value="1" {% if event == 1 %}selected{% endif %}>Yes</option>
+        </select>
+
+        <label>Weekend</label>
+        <select name="weekend">
+            <option value="0" {% if weekend == 0 %}selected{% endif %}>Weekday</option>
+            <option value="1" {% if weekend == 1 %}selected{% endif %}>Weekend</option>
+        </select>
+
+        <button type="submit">Predict & Optimize</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result-box">
+        <h2>📊 Order Optimization Dashboard</h2>
+        <p><strong>Predicted Waste:</strong> {{ prediction }} kg</p>
+        <p><strong>Recommended Order Quantity:</strong> {{ recommended_qty }}</p>
+        <p><strong>Waste Reduction Potential:</strong> {{ reduction_percent }} %</p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
